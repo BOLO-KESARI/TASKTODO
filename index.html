@@ -103,6 +103,7 @@ input,select{font-size:16px}
 dialog{border:1px solid var(--border);border-radius:8px;background:var(--bg-raised);color:var(--text);padding:20px;width:min(340px,90vw);box-shadow:0 12px 28px rgba(0,0,0,.45)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#dueDlg .actions{flex-wrap:wrap}
 .btn.small{min-height:32px;padding:4px 12px;font-size:13px}
 .btn.danger{background:var(--danger);color:#101114}
 .emo{flex:none;width:28px;height:28px;border:0;border-radius:4px;background:transparent;cursor:pointer;font-size:15px;line-height:1;padding:0;color:var(--muted)}
@@ -196,6 +197,102 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .info-box code{color:var(--accent);font-family:var(--mono)}
 .section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
 @media(max-width:680px){.api-drawer{width:100vw}.param-row{grid-template-columns:1fr}}
+
+/* ═══════════════════════════════════════════════
+   KNOWLEDGE VAULT — styles
+═══════════════════════════════════════════════ */
+.vault-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
+.vault-overlay.open{opacity:1;pointer-events:all}
+.vault-drawer{position:fixed;top:0;left:0;bottom:0;width:min(820px,100vw);background:var(--bg-raised);border-right:1px solid var(--border);z-index:51;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+.vault-drawer.open{transform:translateX(0)}
+.vault-head{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--border);flex:none}
+.vault-head h2{margin:0;font-size:15px;font-weight:700;color:var(--text);font-family:var(--mono)}
+.vault-head .badge{font-size:10px;padding:2px 7px;border-radius:3px;background:#3b4d6b;color:#6aaef0;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.vault-close{margin-left:auto;background:transparent;border:0;color:var(--muted);font-size:18px;cursor:pointer;width:34px;height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.vault-close:hover{background:var(--border);color:var(--text)}
+.vault-tabs{display:flex;border-bottom:1px solid var(--border);flex:none;background:var(--bg)}
+.vault-tab{flex:1;background:transparent;border:0;border-bottom:2px solid transparent;padding:10px 6px;font:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);cursor:pointer;font-family:var(--mono);transition:color .15s,border-color .15s}
+.vault-tab:hover{color:var(--text)}
+.vault-tab[aria-selected=true]{color:#6aaef0;border-bottom-color:#6aaef0}
+.vault-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.vault-section{display:none}
+.vault-section.active{display:flex;flex-direction:column;gap:14px}
+.vault-file-actions,.vault-breadcrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vault-file-actions .vault-refresh{margin-left:auto}
+.vault-file-note,.file-status,.file-meta,.file-errors{color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.file-status:empty,.file-errors:empty{display:none}
+.file-errors{padding-inline-start:20px;color:var(--danger)}
+.vault-breadcrumbs{padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.vault-breadcrumbs button{border:0;background:none;color:#6aaef0;font:inherit;cursor:pointer;text-decoration:underline;padding:5px}
+.vault-file-list{display:grid;gap:8px}
+.file-folder,.file-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);text-align:start;font:inherit}
+.file-folder{cursor:pointer;border-inline-start:3px solid #6aaef0}
+.file-folder:hover{border-color:#6aaef0}
+.file-folder strong,.file-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.file-name strong,.file-name .file-meta{display:block}
+.vault-file-actions :focus-visible,.vault-breadcrumbs :focus-visible,.vault-file-list :focus-visible{outline:2px solid #6aaef0;outline-offset:2px}
+@media(max-width:460px){.file-row{flex-wrap:wrap}.file-row .file-name{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.vault-drawer,.vault-overlay{transition:none}.chat-thinking{animation:none}}
+
+/* Upload zone */
+.upload-zone{border:2px dashed var(--border);border-radius:8px;padding:32px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+.upload-zone:hover,.upload-zone.drag-over{border-color:#6aaef0;background:rgba(106,174,240,.05)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-zone .uz-icon{font-size:32px;line-height:1;margin-bottom:8px}
+.upload-zone .uz-label{font-size:13px;color:var(--text);font-weight:600}
+.upload-zone .uz-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.upload-meta{display:grid;grid-template-columns:1fr 160px;gap:8px}
+.paste-area{background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 12px;font:inherit;font-size:12px;color:var(--text);resize:vertical;min-height:120px;width:100%;font-family:var(--mono);line-height:1.6}
+.paste-area:focus{outline:1.5px solid #6aaef0;outline-offset:1px}
+.vault-btn{background:#3b4d6b;color:#6aaef0;border:1px solid #6aaef0;border-radius:5px;padding:8px 15px;min-height:38px;font:inherit;font-weight:600;font-family:var(--mono);cursor:pointer;white-space:nowrap;transition:background .15s}
+.vault-btn:hover{background:#1c2a40}
+.vault-btn:disabled{opacity:.4;cursor:not-allowed}
+.vault-btn.danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+.ingest-status{font-size:12px;padding:10px 13px;border-radius:5px;border:1px solid var(--border);background:var(--bg);color:var(--muted);display:none}
+.ingest-status.show{display:block}
+.ingest-status.ok{border-color:var(--accent);color:var(--accent)}
+.ingest-status.err{border-color:var(--danger);color:var(--danger)}
+
+/* Doc list */
+.doc-list{display:flex;flex-direction:column;gap:8px}
+.doc-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.doc-card-info{flex:1;min-width:0}
+.doc-card-title{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-card-meta{font-size:11px;color:var(--muted);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap}
+.doc-card-cat{border:1px solid var(--border);border-radius:3px;padding:0 6px;font-size:10px}
+.doc-card-actions{display:flex;gap:6px;flex:none}
+.doc-card-actions button{background:transparent;border:1px solid var(--border);border-radius:4px;padding:4px 9px;font:inherit;font-size:11px;font-family:var(--mono);color:var(--muted);cursor:pointer;white-space:nowrap}
+.doc-card-actions button:hover{border-color:#6aaef0;color:var(--text)}
+.doc-card-actions button.danger:hover{border-color:var(--danger);color:var(--danger)}
+.empty-vault{text-align:center;color:var(--muted);font-size:13px;padding:36px 16px;border:1px dashed var(--border);border-radius:6px}
+
+/* Chat panel */
+.chat-window{flex:1;display:flex;flex-direction:column;gap:0;min-height:0}
+.chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px 16px;min-height:200px;max-height:calc(100vh - 380px)}
+.chat-msg{max-width:88%;display:flex;flex-direction:column;gap:4px}
+.chat-msg.user{align-self:flex-end;align-items:flex-end}
+.chat-msg.bot{align-self:flex-start;align-items:flex-start}
+.chat-bubble{padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.6;word-break:break-word}
+.chat-msg.user .chat-bubble{background:#1c2a40;border:1px solid #3b4d6b;color:var(--text);border-bottom-right-radius:2px}
+.chat-msg.bot  .chat-bubble{background:var(--card);border:1px solid var(--border);color:var(--text);border-bottom-left-radius:2px;white-space:pre-wrap}
+.chat-sources{font-size:10px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.chat-source-tag{border:1px solid var(--border);border-radius:3px;padding:0 6px;font-family:var(--mono)}
+.chat-thinking{color:var(--muted);font-size:12px;font-style:italic;padding:10px 14px;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:.4}50%{opacity:1}}
+.chat-input-row{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--border);flex-shrink:0}
+.chat-input{flex:1;background:var(--field);border:1px solid var(--border);border-radius:5px;padding:9px 12px;font:inherit;font-size:13px;color:var(--text);font-family:var(--mono);resize:none;min-height:42px;max-height:120px;overflow-y:auto}
+.chat-input:focus{outline:1.5px solid #6aaef0;outline-offset:1px}
+.chat-send{background:#3b4d6b;color:#6aaef0;border:1px solid #6aaef0;border-radius:5px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;min-height:42px}
+.chat-send:hover{background:#1c2a40}
+.chat-send:disabled{opacity:.4;cursor:not-allowed}
+.chat-hint{font-size:11px;color:var(--muted);text-align:center}
+.vault-no-docs{font-size:12px;color:var(--muted);padding:12px;border:1px dashed var(--border);border-radius:5px;text-align:center}
+
+/* edit doc dialog */
+.vault-edit-row{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+
+.chat-input:empty:before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
+@media(max-width:680px){.vault-drawer{width:100vw}.upload-meta{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -214,6 +311,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
       <p id="sync" class="muted" style="font-size:12px" aria-live="polite">Connecting…</p>
     </div>
     <div class="right">
+      <button type="button" id="vaultBtn" class="icon" aria-label="Knowledge Vault" title="Knowledge Vault — RAG Chat">🧠</button>
       <button type="button" id="apiPortalBtn" class="icon" aria-label="API Portal" title="API Portal / Developer Keys">🔑</button>
       <button type="button" id="settingsBtn" class="icon" aria-label="Settings" title="Settings">⚙</button>
       <p id="hdrProgress" class="pill" aria-live="polite"></p>
@@ -310,7 +408,137 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
       <div class="actions"><button class="btn ghost" value="cancel">Cancel</button><button class="btn danger" id="confirmOk" value="ok">Delete</button></div>
     </form>
   </dialog>
+  <dialog id="dueDlg" aria-labelledby="duePrompt">
+    <form method="dialog">
+      <p id="duePrompt"></p>
+      <div class="actions">
+        <button class="btn ghost" value="cancel">Back</button>
+        <button class="btn ghost" id="keepDue" value="keep">Keep selected date</button>
+        <button class="btn" value="today">Due today</button>
+      </div>
+    </form>
+  </dialog>
 </main>
+
+<!-- ═══ KNOWLEDGE VAULT DRAWER ═══ -->
+<div class="vault-overlay" id="vaultOverlay" aria-hidden="true"></div>
+<aside class="vault-drawer" id="vaultDrawer" role="complementary" aria-label="Knowledge Vault" aria-hidden="true">
+
+  <div class="vault-head">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6aaef0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    <h2>Knowledge Vault</h2>
+    <span class="badge">RAG</span>
+    <button class="vault-close" id="vaultClose" aria-label="Close Knowledge Vault">✕</button>
+  </div>
+
+  <nav class="vault-tabs" role="tablist" aria-label="Vault sections">
+    <button class="vault-tab" type="button" role="tab" aria-selected="true" data-vtab="files" id="vtab-files">Personal Files</button>
+    <button class="vault-tab" type="button" role="tab" aria-selected="false" data-vtab="upload" id="vtab-upload">Add Notes</button>
+    <button class="vault-tab" role="tab" aria-selected="false" data-vtab="docs"   id="vtab-docs">📚 My Docs</button>
+    <button class="vault-tab" role="tab" aria-selected="false" data-vtab="chat"   id="vtab-chat">💬 Chat</button>
+  </nav>
+
+  <div class="vault-body">
+
+    <section class="vault-section active" id="vsec-files" role="tabpanel" aria-labelledby="vtab-files">
+      <div class="vault-file-actions">
+        <button type="button" class="vault-btn" id="chooseVaultFolder">Upload folder</button>
+        <button type="button" class="vault-btn" id="chooseVaultFiles">Upload files</button>
+        <button type="button" class="vault-btn vault-refresh" id="refreshVaultFiles">Refresh</button>
+        <input type="file" id="vaultFolderInput" webkitdirectory multiple hidden>
+        <input type="file" id="vaultFilesInput" multiple hidden>
+      </div>
+      <p class="vault-file-note">Original files and their folder paths are saved in your vault. Up to 50 MB per file.</p>
+      <p class="file-status" id="fileUploadStatus" role="status"></p>
+      <ul class="file-errors" id="fileUploadFailures"></ul>
+      <form class="vault-file-actions" id="vaultSearchForm">
+        <label class="sr" for="vaultSearch">Search file names and text</label>
+        <input type="search" id="vaultSearch" placeholder="Search file names and text" maxlength="200">
+        <button class="vault-btn" type="submit">Search</button>
+      </form>
+      <nav class="vault-breadcrumbs" id="vaultBreadcrumbs" aria-label="Folder path" tabindex="-1"></nav>
+      <p class="file-status" id="fileListStatus" role="status"></p>
+      <div class="vault-file-list" id="vaultFileList"></div>
+    </section>
+
+    <section class="vault-section" id="vsec-upload" role="tabpanel" aria-labelledby="vtab-upload">
+
+      <!-- File Drop Zone -->
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept=".txt,.md" multiple aria-label="Upload files">
+        <div class="uz-icon">📄</div>
+        <div class="uz-label">Drop files here or click to browse</div>
+        <div class="uz-sub">TXT or Markdown</div>
+      </div>
+
+      <!-- OR: paste text -->
+      <div style="text-align:center;color:var(--muted);font-size:12px;letter-spacing:.06em">— OR PASTE TEXT —</div>
+
+      <label class="sr" for="pasteText">Paste text content</label>
+      <textarea id="pasteText" class="paste-area" placeholder="Paste any text, notes, transcript, article, meeting notes…" rows="6"></textarea>
+
+      <!-- Metadata -->
+      <div class="upload-meta">
+        <div>
+          <label class="sr" for="docTitle">Document title</label>
+          <input type="text" id="docTitle" placeholder="Document title (required)" maxlength="120" style="width:100%">
+        </div>
+        <div>
+          <label class="sr" for="docCategory">Category</label>
+          <select id="docCategory" style="width:100%">
+            <option value="General">General</option>
+            <option value="Notes">Notes</option>
+            <option value="Research">Research</option>
+            <option value="Contract">Contract</option>
+            <option value="Technical">Technical</option>
+            <option value="Meeting">Meeting</option>
+            <option value="Personal">Personal</option>
+            <option value="Finance">Finance</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="vault-btn" id="ingestBtn" type="button">⚡ Process & Save to Vault</button>
+
+      <div class="ingest-status" id="ingestStatus"></div>
+
+      <div style="font-size:11px;color:var(--muted);line-height:1.6;padding:8px 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg)">
+        Paste text from a PDF or Word document to make it searchable. Use Personal Files to keep the original.
+      </div>
+    </section>
+
+    <!-- ── TAB 2: MY DOCS ─────────────────────────────────────── -->
+    <section class="vault-section" id="vsec-docs" role="tabpanel" aria-labelledby="vtab-docs">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--muted)" id="vaultDocCount">Loading…</span>
+        <button class="vault-btn" id="refreshDocsBtn" type="button" style="min-height:30px;padding:4px 12px;font-size:12px">↺ Refresh</button>
+      </div>
+      <div class="doc-list" id="docList">
+        <div class="empty-vault">Loading your vault…</div>
+      </div>
+    </section>
+
+    <!-- ── TAB 3: CHAT ────────────────────────────────────────── -->
+    <section class="vault-section" id="vsec-chat" role="tabpanel" aria-labelledby="vtab-chat">
+       <div class="chat-window" id="chatWindow">
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-msg bot">
+            <div class="chat-bubble">Ask NVIDIA Nemotron a question, or add a public image URL to ask about an image.</div>
+          </div>
+        </div>
+        <p class="chat-hint">NVIDIA receives the messages and public image URLs you enter. Your saved files stay in your vault.</p>
+        <label for="chatImageUrl" class="vault-file-note">Public image URL (optional)</label>
+        <input type="url" id="chatImageUrl" placeholder="https://…" maxlength="2000">
+        <div class="chat-input-row">
+          <label class="sr" for="chatInput">Ask a question</label>
+          <div id="chatInput" class="chat-input" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Ask a question" data-placeholder="Ask NVIDIA Nemotron…"></div>
+          <button class="chat-send" id="chatSend" type="button">Send ↵</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</aside>
 
 <!-- ═══ API PORTAL DRAWER ═══ -->
 <div class="api-overlay" id="apiOverlay" aria-hidden="true"></div>
@@ -691,6 +919,7 @@ const EMOJI_CHOICES = ['💻','📚','📖','🏋️','🛒','🤝','🧹','🧺
 
 let tasks = [];
 let editingId = null;
+const COMPLETED_VISIBLE_MS = 2 * 24 * 60 * 60 * 1000;
 const view = { status: 'all', priority: 'all', sort: 'priority', query: '' };
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -901,23 +1130,48 @@ function ask(message, okLabel) {
     dlg.showModal();
   });
 }
-function addTask() {
+function chooseDueDate(date) {
+  if (!date) return Promise.resolve(date);
+  const dlg = $('#dueDlg');
+  if (dlg.open) return Promise.resolve(null);
+
+  const today = date === dateString();
+  $('#duePrompt').textContent = today
+    ? 'Confirm this task is due today?'
+    : `Should you complete this task today? You selected ${shortDate(date)}.`;
+  const keep = $('#keepDue');
+  keep.hidden = today;
+  keep.disabled = today;
+  dlg.returnValue = 'cancel';
+  return new Promise(resolve => {
+    dlg.onclose = () => {
+      if (dlg.returnValue === 'today') resolve(dateString());
+      else if (dlg.returnValue === 'keep') resolve(date);
+      else resolve(null);
+    };
+    dlg.showModal();
+  });
+}
+async function addTask() {
   const input = $('#newTitle');
   const title = input.value.trim();
   if (!title) { input.focus(); return; }
+  const dueDate = await chooseDueDate($('#newDue').value);
+  if (dueDate === null) return;
   const task = {
     id: uid(),
     title,
     completed: false,
     priority: $('#newPriority').value,
     category: $('#newCategory').value,
-    dueDate: $('#newDue').value,
+    dueDate,
     createdAt: Date.now()
   };
   applyAutoEmoji(task);
   tasks.push(task);
   input.value = '';
   $('#newDue').value = '';
+  $('#newDue').dispatchEvent(new Event('input'));
   commit([task]);
   input.focus();
 }
@@ -941,13 +1195,18 @@ async function deleteTask(id) {
 }
 function toggleTask(id) {
   const task = tasks.find(t => t.id === id);
-  if (task) { task.completed = !task.completed; commit([task]); }
+  if (!task) return;
+  task.completed = !task.completed;
+  if (task.completed) task.completedAt = Date.now();
+  else delete task.completedAt;
+  commit([task]);
 }
 // Quick way to re-add a daily/recurring task without a full recurrence system
 function duplicateTask(id) {
   const task = tasks.find(t => t.id === id);
   if (!task) return;
   const copy = { ...task, id: uid(), completed: false, dueDate: dateString(), createdAt: Date.now() };
+  delete copy.completedAt;
   delete copy.rolledFrom; delete copy.rollCount; delete copy.rolledOn; // a copy is a fresh task
   tasks.push(copy);
   commit([copy]);
@@ -961,7 +1220,7 @@ async function clearCompleted() {
 
 /* ---------- Settings, auto-rollover, notifications ---------- */
 const SETTINGS_KEY = 'todoSettings';
-const settings = { rollover: true };
+const settings = { rollover: false };
 function loadSettings() {
   try { const s = JSON.parse(readKey(SETTINGS_KEY) || '{}'); if (typeof s.rollover === 'boolean') settings.rollover = s.rollover; } catch (err) { /* defaults */ }
 }
@@ -1032,6 +1291,30 @@ function setEmoji(mode, val) {
 }
 
 /* ---------- Filter, search, sort ---------- */
+const LEGACY_COMPLETED_KEY = 'todoLegacyCompletedAt';
+const legacyCompletedAt = new Map();
+try {
+  for (const [id, timestamp] of Object.entries(JSON.parse(readKey(LEGACY_COMPLETED_KEY) || '{}'))) {
+    if (Number.isFinite(timestamp)) legacyCompletedAt.set(id, timestamp);
+  }
+} catch (err) { /* ignore outdated local data */ }
+function panelTasks() {
+  const now = Date.now();
+  let legacyChanged = false;
+  const visible = tasks.filter(t => {
+    if (!t.completed || Number.isFinite(t.completedAt)) {
+      if (legacyCompletedAt.delete(t.id)) legacyChanged = true;
+      return !t.completed || now - t.completedAt < COMPLETED_VISIBLE_MS;
+    }
+    if (!legacyCompletedAt.has(t.id)) {
+      legacyCompletedAt.set(t.id, now);
+      legacyChanged = true;
+    }
+    return now - legacyCompletedAt.get(t.id) < COMPLETED_VISIBLE_MS;
+  });
+  if (legacyChanged) writeKey(LEGACY_COMPLETED_KEY, JSON.stringify(Object.fromEntries(legacyCompletedAt)));
+  return visible;
+}
 function filterTasks(list) {
   return list.filter(t =>
     (view.status === 'all' || (view.status === 'completed') === t.completed) &&
@@ -1088,10 +1371,11 @@ function taskHTML(t) {
 
 function renderTasks() {
   const list = $('#list');
-  const visible = sortTasks(searchTasks(filterTasks(tasks)));
+  const panel = panelTasks();
+  const visible = sortTasks(searchTasks(filterTasks(panel)));
   const filtering = view.query.trim() || view.priority !== 'all';
 
-  if (tasks.length === 0) {
+  if (panel.length === 0) {
     list.innerHTML = '<div class="empty"><div class="big">[ ]</div><strong>Nothing to do</strong>You\'re all caught up.</div>';
     return;
   }
@@ -1102,7 +1386,8 @@ function renderTasks() {
 
   const today = dateString();
   const groups = [
-    { name: 'Today', items: visible.filter(t => !t.completed && (!t.dueDate || t.dueDate <= today)), show: view.status !== 'completed' },
+    { name: 'Overdue', items: visible.filter(isOverdue), show: view.status !== 'completed' && visible.some(isOverdue) },
+    { name: 'Today', items: visible.filter(t => !t.completed && (!t.dueDate || t.dueDate === today)), show: view.status !== 'completed' },
     { name: 'Upcoming', items: visible.filter(t => !t.completed && t.dueDate > today), show: view.status !== 'completed' },
     { name: 'Completed', items: visible.filter(t => t.completed), show: view.status !== 'active' }
   ];
@@ -1137,16 +1422,24 @@ function startEdit(id) {
   const input = $('.e-title');
   if (input) { input.focus(); input.select(); }
 }
-function saveEdit(li) {
+async function saveEdit(li) {
   const title = $('.e-title', li).value.trim();
   if (!title) { $('.e-title', li).focus(); return; }
-  editTask(li.dataset.id, {
+  const id = li.dataset.id;
+  const task = tasks.find(t => t.id === id);
+  if (!task) return;
+  const changes = {
     title,
     description: $('.e-desc', li).value.trim(),
     priority: $('.e-pri', li).value,
     category: $('.e-cat', li).value,
     dueDate: $('.e-due', li).value
-  });
+  };
+  if (!task.completed && changes.dueDate && changes.dueDate !== task.dueDate) {
+    changes.dueDate = await chooseDueDate(changes.dueDate);
+    if (changes.dueDate === null || editingId !== id) return;
+  }
+  editTask(id, changes);
 }
 
 const listEl = $('#list');
@@ -1541,6 +1834,7 @@ export async function completeTask(id) {
   const tasks = await listTasks();
   const t = tasks.find(x => x.id === id);
   if (!t) throw new Error('Task not found: ' + id);
+  if (!t.completed || !Number.isFinite(t.completedAt)) t.completedAt = Date.now();
   t.completed = true;
   await putTasks(tasks);
   return t;
@@ -1718,6 +2012,559 @@ async function putTasks(tasks) {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && $('#apiDrawer').classList.contains('open')) closePortal();
   });
+})();
+
+/* ════════════════════════════════════════════════════════════
+   KNOWLEDGE VAULT — RAG Upload + Chat
+════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  /* ── helpers ───────────────────────────────────────────── */
+  const $v = id => document.getElementById(id);
+  let chatHistory = [];      // [{role:'user'|'bot', text}]
+  let chatSending = false;
+
+  function vaultHeaders() {
+    const h = { 'Content-Type': 'application/json', Accept: 'application/json' };
+    const pw = readKey(PW_KEY);
+    if (pw) h['x-todo-password'] = pw;
+    return h;
+  }
+
+  /* ── open / close vault drawer ─────────────────────────── */
+  function openVault() {
+    $v('vaultOverlay').classList.add('open');
+    $v('vaultOverlay').removeAttribute('aria-hidden');
+    $v('vaultDrawer').classList.add('open');
+    $v('vaultDrawer').removeAttribute('aria-hidden');
+    document.body.style.overflow = 'hidden';
+    if ($v('vsec-files').classList.contains('active')) loadFiles();
+    if ($v('vsec-docs').classList.contains('active')) loadDocs();
+  }
+  function closeVault() {
+    $v('vaultOverlay').classList.remove('open');
+    $v('vaultOverlay').setAttribute('aria-hidden', 'true');
+    $v('vaultDrawer').classList.remove('open');
+    $v('vaultDrawer').setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  $v('vaultBtn').addEventListener('click', openVault);
+  $v('vaultClose').addEventListener('click', closeVault);
+  $v('vaultOverlay').addEventListener('click', closeVault);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $v('vaultDrawer').classList.contains('open')) closeVault();
+  });
+
+  /* ── vault tab switching ────────────────────────────────── */
+  document.querySelectorAll('.vault-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.vault-tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+      document.querySelectorAll('.vault-section').forEach(s => s.classList.remove('active'));
+      tab.setAttribute('aria-selected', 'true');
+      $v('vsec-' + tab.dataset.vtab).classList.add('active');
+      if (tab.dataset.vtab === 'files') loadFiles();
+      if (tab.dataset.vtab === 'docs')  loadDocs();
+    });
+  });
+
+
+  const uploadPartSize = 1024 * 1024;
+  const maxUploadSize = 50 * uploadPartSize;
+  let savedFiles = [];
+  let openFolder = '';
+  let fileSearch = '';
+  let uploading = false;
+  let refreshFilesRequest = 0;
+
+  async function vaultRequest(url, options = {}) {
+    const response = await fetch(url, { cache: 'no-store', headers: vaultHeaders(), ...options });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      const error = new Error(data.error || 'The vault request failed.');
+      error.status = response.status;
+      throw error;
+    }
+    return response;
+  }
+
+  function fileDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Could not read the selected file.'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function uploadOriginal(file) {
+    if (file.size > maxUploadSize) throw new Error('Files must be 50 MB or smaller.');
+    const id = crypto.randomUUID();
+    const path = file.webkitRelativePath || file.name;
+    const parts = Math.max(1, Math.ceil(file.size / uploadPartSize));
+    const searchable = /\.(txt|md|markdown|csv|tsv|json|log|text)$/i.test(file.name);
+    const searchText = searchable ? (await file.slice(0, 400000).text()).slice(0, 100000) : undefined;
+
+    for (let part = 0; part < parts; part++) {
+      const blob = file.slice(part * uploadPartSize, (part + 1) * uploadPartSize);
+      const dataUrl = await fileDataUrl(blob);
+      const body = JSON.stringify({
+        id, path, size: file.size, mediaType: file.type, part, data: dataUrl.split(',')[1],
+        ...(part === parts - 1 && { searchText })
+      });
+      const put = () => vaultRequest('/api/vault-files', { method: 'PUT', body });
+      let response;
+      try {
+        response = await put();
+      } catch (error) {
+        if (error.status && error.status < 500) throw error;
+        response = await put();
+      }
+      if (part === parts - 1 && !(await response.json()).saved) throw new Error('Upload did not finish.');
+    }
+  }
+
+  async function uploadSelection(input) {
+    const files = [...input.files];
+    input.value = '';
+    if (!files.length || uploading) return;
+    uploading = true;
+    const buttons = [$v('chooseVaultFolder'), $v('chooseVaultFiles')];
+    buttons.forEach(button => { button.disabled = true; });
+    const status = $v('fileUploadStatus');
+    const failures = $v('fileUploadFailures');
+    failures.replaceChildren();
+    let saved = 0;
+    try {
+      for (const [i, file] of files.entries()) {
+        status.textContent = `Saving ${i + 1} of ${files.length} · ${file.webkitRelativePath || file.name}`;
+        try {
+          await uploadOriginal(file);
+          saved++;
+        } catch (error) {
+          const item = document.createElement('li');
+          item.textContent = `${file.webkitRelativePath || file.name} — ${error.message}`;
+          failures.append(item);
+          if ([401, 503].includes(error.status)) break;
+        }
+      }
+      status.textContent = `${saved} of ${files.length} files saved.`;
+      if (saved && files[0].webkitRelativePath) openFolder = files[0].webkitRelativePath.split('/')[0] + '/';
+      await loadFiles();
+    } finally {
+      uploading = false;
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  }
+
+  function formatFileSize(size) {
+    if (size < 1024) return size + ' B';
+    if (size < uploadPartSize) return (size / 1024).toFixed(1) + ' KB';
+    return (size / uploadPartSize).toFixed(1) + ' MB';
+  }
+
+  function renderFiles() {
+    if (openFolder && !savedFiles.some(file => file.path.startsWith(openFolder))) openFolder = '';
+    const crumbs = $v('vaultBreadcrumbs');
+    const segments = openFolder.split('/').filter(Boolean);
+    const paths = [{ label: 'My files', path: '' }, ...segments.map((label, index) => ({
+      label, path: segments.slice(0, index + 1).join('/') + '/'
+    }))];
+    crumbs.innerHTML = paths.map(({ label, path }, index) => index === paths.length - 1
+      ? `<span aria-current="location">${esc(label)}</span>`
+      : `<button type="button" data-folder="${esc(path)}">${esc(label)}</button><span aria-hidden="true">/</span>`
+    ).join('');
+
+    const folders = new Map();
+    const currentFiles = [];
+    for (const file of savedFiles) {
+      if (!file.path.startsWith(openFolder)) continue;
+      const remaining = file.path.slice(openFolder.length);
+      const slash = remaining.indexOf('/');
+      if (slash === -1) currentFiles.push(file);
+      else {
+        const label = remaining.slice(0, slash);
+        folders.set(label, (folders.get(label) || 0) + 1);
+      }
+    }
+    const rows = [...folders].map(([label, count]) => `
+      <button class="file-folder" type="button" data-folder="${esc(openFolder + label + '/')}">
+        <span aria-hidden="true">▸</span><strong>${esc(label)}</strong><span class="file-meta">${count} ${count === 1 ? 'file' : 'files'}</span>
+      </button>`);
+    for (const file of currentFiles) {
+      const name = file.path.slice(openFolder.length);
+      const date = new Date(Number(file.saved_at)).toLocaleDateString();
+      rows.push(`
+        <div class="file-row" data-file-id="${esc(file.id)}">
+          <div class="file-name"><strong>${esc(name)}</strong><span class="file-meta">${formatFileSize(file.size)} · ${esc(date)}${file.searchable ? ' · Searchable text' : ''}</span></div>
+          <div class="doc-card-actions">
+            <button type="button" data-file-action="download">Download</button>
+            <button class="danger" type="button" data-file-action="delete">Delete</button>
+          </div>
+        </div>`);
+    }
+    $v('vaultFileList').innerHTML = rows.join('') || (fileSearch
+      ? '<div class="empty-vault">No matching files.</div>'
+      : '<div class="empty-vault">Choose a folder or files to add to your vault.</div>');
+  }
+
+  async function loadFiles() {
+    const request = ++refreshFilesRequest;
+    const status = $v('fileListStatus');
+    status.textContent = 'Loading saved files…';
+    try {
+      const query = fileSearch ? '?q=' + encodeURIComponent(fileSearch) : '';
+      const response = await vaultRequest('/api/vault-files' + query);
+      const { files } = await response.json();
+      if (request !== refreshFilesRequest) return;
+      savedFiles = files;
+      status.textContent = '';
+      renderFiles();
+    } catch (error) {
+      if (request !== refreshFilesRequest) return;
+      status.textContent = error.message;
+    }
+  }
+
+  async function downloadFile(file) {
+    const parts = Math.max(1, Math.ceil(file.size / uploadPartSize));
+    const chunks = [];
+    for (let part = 0; part < parts; part++) {
+      const response = await vaultRequest(`/api/vault-files?id=${encodeURIComponent(file.id)}&part=${part}`);
+      chunks.push(await response.arrayBuffer());
+    }
+    const blob = new Blob(chunks, { type: 'application/octet-stream' });
+    if (blob.size !== file.size) throw new Error('Download size did not match. Try again.');
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.path.split('/').pop();
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function handleFileClick(event) {
+    const folder = event.target.closest('[data-folder]');
+    if (folder) {
+      openFolder = folder.dataset.folder;
+      renderFiles();
+      $v('vaultBreadcrumbs').focus();
+      return;
+    }
+    const button = event.target.closest('[data-file-action]');
+    if (!button) return;
+    const file = savedFiles.find(item => item.id === button.closest('[data-file-id]').dataset.fileId);
+    if (!file) return;
+    button.disabled = true;
+    const status = $v('fileListStatus');
+    status.textContent = '';
+    try {
+      if (button.dataset.fileAction === 'download') {
+        status.textContent = 'Preparing download…';
+        await downloadFile(file);
+        status.textContent = 'Download started.';
+      } else if (await ask(`Delete “${file.path}” from your vault?`, 'Delete')) {
+        await vaultRequest('/api/vault-files?id=' + encodeURIComponent(file.id), { method: 'DELETE' });
+        await loadFiles();
+      }
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  $v('chooseVaultFolder').addEventListener('click', () => $v('vaultFolderInput').click());
+  $v('chooseVaultFiles').addEventListener('click', () => $v('vaultFilesInput').click());
+  $v('vaultFolderInput').addEventListener('change', event => uploadSelection(event.target));
+  $v('vaultFilesInput').addEventListener('change', event => uploadSelection(event.target));
+  $v('refreshVaultFiles').addEventListener('click', loadFiles);
+  $v('vaultSearchForm').addEventListener('submit', event => {
+    event.preventDefault();
+    fileSearch = $v('vaultSearch').value.trim();
+    openFolder = '';
+    loadFiles();
+  });
+  $v('vaultBreadcrumbs').addEventListener('click', handleFileClick);
+  $v('vaultFileList').addEventListener('click', handleFileClick);
+
+  /* ── drag-and-drop styling on upload zone ─────────────── */
+  const zone = $v('uploadZone');
+  zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', ()=> zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const files = e.dataTransfer.files;
+    if (files.length) handleFiles(files);
+  });
+
+  $v('fileInput').addEventListener('change', e => {
+    if (e.target.files.length) handleFiles(e.target.files);
+  });
+
+  /* ── extract text from file (browser-side) ─────────────── */
+  async function handleFiles(files) {
+    const texts = [];
+    for (const file of files) {
+      if (file.size > 2 * 1024 * 1024) {
+        setStatus(`⚠️ "${file.name}" is too large (max 2 MB). Skipped.`, 'err');
+        continue;
+      }
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['txt', 'md'].includes(ext)) {
+        setStatus(`⚠️ "${file.name}" — use TXT or Markdown here. Personal Files stores the original.`, 'err');
+        continue;
+      }
+      const text = await file.text(); // works perfectly for txt/md
+      texts.push({ name: file.name.replace(/\.[^.]+$/, ''), text });
+    }
+    if (!texts.length) return;
+    // Populate the first file into the paste area & title
+    $v('pasteText').value = texts.map(f => f.text).join('\n\n---\n\n');
+    if (!$v('docTitle').value.trim()) {
+      $v('docTitle').value = texts[0].name;
+    }
+    setStatus(`📄 "${texts[0].name}" loaded — verify text above, then click Process & Save.`, 'ok');
+  }
+
+  /* ── status helper ─────────────────────────────────────── */
+  function setStatus(msg, type = '') {
+    const el = $v('ingestStatus');
+    el.textContent = msg;
+    el.className = 'ingest-status show' + (type ? ' ' + type : '');
+  }
+
+  /* ── ingest / embed pipeline ───────────────────────────── */
+  $v('ingestBtn').addEventListener('click', async () => {
+    const title = $v('docTitle').value.trim();
+    const text  = $v('pasteText').value.trim();
+    const category = $v('docCategory').value;
+
+    if (!title) { $v('docTitle').focus(); setStatus('⚠️ Please enter a document title.', 'err'); return; }
+    if (text.length < 20) { $v('pasteText').focus(); setStatus('⚠️ Text is too short. Paste at least a few sentences.', 'err'); return; }
+
+    const btn = $v('ingestBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Processing…';
+    setStatus('🔄 Saving searchable text…', '');
+
+    try {
+      const res = await fetch('/api/ingest', {
+        method: 'POST',
+        headers: vaultHeaders(),
+        body: JSON.stringify({ title, text, category })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Ingest failed');
+
+      setStatus(
+        `✅ Saved "${title}" — ${data.chunks} chunk${data.chunks !== 1 ? 's' : ''} saved in your vault.`,
+        'ok'
+      );
+      $v('pasteText').value = '';
+      $v('docTitle').value = '';
+      $v('fileInput').value = '';
+      toast(`🧠 "${title}" added to Knowledge Vault (${data.chunks} chunks)`);
+    } catch (err) {
+      setStatus(`❌ Error: ${err.message}`, 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '⚡ Process & Save to Vault';
+    }
+  });
+
+  /* ── load & render document list ───────────────────────── */
+  async function loadDocs() {
+    const list = $v('docList');
+    list.innerHTML = '<div class="empty-vault">Loading…</div>';
+    try {
+      const res = await fetch('/api/vault', { headers: vaultHeaders(), cache: 'no-store' });
+      if (!res.ok) throw new Error('Failed to load docs');
+      const { docs } = await res.json();
+      $v('vaultDocCount').textContent = `${docs.length} document${docs.length !== 1 ? 's' : ''} in vault`;
+      if (!docs.length) {
+        list.innerHTML = '<div class="empty-vault">📭 No documents yet.<br>Upload your first document in the Upload tab.</div>';
+        return;
+      }
+      list.innerHTML = docs.map(d => {
+        const date = new Date(Number(d.created_at)).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        const kb   = Math.round((d.total_chars || 0) / 1024 * 10) / 10;
+        return `
+          <div class="doc-card" data-doc-id="${esc(d.doc_id)}">
+            <div class="doc-card-info">
+              <div class="doc-card-title" title="${esc(d.title)}">${esc(d.title)}</div>
+              <div class="doc-card-meta">
+                <span class="doc-card-cat">${esc(d.category)}</span>
+                <span>${d.chunk_count} chunk${d.chunk_count !== 1 ? 's' : ''}</span>
+                ${kb ? `<span>${kb} KB</span>` : ''}
+                <span>${date}</span>
+              </div>
+            </div>
+            <div class="doc-card-actions">
+              <button class="edit-doc" data-doc-id="${esc(d.doc_id)}" data-title="${esc(d.title)}" data-cat="${esc(d.category)}">✎ Edit</button>
+              <button class="danger del-doc" data-doc-id="${esc(d.doc_id)}" data-title="${esc(d.title)}">🗑 Delete</button>
+            </div>
+          </div>`;
+      }).join('');
+    } catch (err) {
+      list.innerHTML = `<div class="empty-vault" style="color:var(--danger)">❌ ${err.message}</div>`;
+    }
+  }
+
+  /* ── doc list actions (edit / delete) ──────────────────── */
+  $v('docList').addEventListener('click', async e => {
+    // Delete
+    const delBtn = e.target.closest('.del-doc');
+    if (delBtn) {
+      const { docId, title } = delBtn.dataset;
+      if (!confirm(`Delete "${title}" from your vault? This removes all its chunks permanently.`)) return;
+      try {
+        const res = await fetch(`/api/vault?docId=${encodeURIComponent(docId)}`, {
+          method: 'DELETE', headers: vaultHeaders()
+        });
+        if (!res.ok) throw new Error((await res.json()).error || 'Delete failed');
+        toast(`🗑 "${title}" removed from vault`);
+        loadDocs();
+      } catch (err) {
+        toast(`❌ ${err.message}`);
+      }
+      return;
+    }
+
+    // Edit
+    const editBtn = e.target.closest('.edit-doc');
+    if (editBtn) {
+      const { docId, title: oldTitle, cat: oldCat } = editBtn.dataset;
+      const newTitle = prompt('New title:', oldTitle);
+      if (newTitle === null) return; // cancelled
+      const newCat   = prompt('New category:', oldCat) || oldCat;
+      try {
+        const res = await fetch(`/api/vault?docId=${encodeURIComponent(docId)}`, {
+          method: 'PATCH',
+          headers: vaultHeaders(),
+          body: JSON.stringify({ title: newTitle.trim() || oldTitle, category: newCat.trim() || oldCat })
+        });
+        if (!res.ok) throw new Error((await res.json()).error || 'Update failed');
+        toast(`✅ Document updated`);
+        loadDocs();
+      } catch (err) {
+        toast(`❌ ${err.message}`);
+      }
+    }
+  });
+
+  $v('refreshDocsBtn').addEventListener('click', loadDocs);
+
+  /* ── chat ──────────────────────────────────────────────── */
+  function getChatInput() {
+    return $v('chatInput').innerText.trim();
+  }
+  function clearChatInput() {
+    $v('chatInput').innerText = '';
+  }
+
+  function appendMessage(role, text) {
+    const msgs = $v('chatMessages');
+    const div  = document.createElement('div');
+    div.className = `chat-msg ${role}`;
+
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble';
+    bubble.textContent = text; // safe text content (no innerHTML)
+    div.appendChild(bubble);
+
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  function appendThinking() {
+    const msgs  = $v('chatMessages');
+    const div   = document.createElement('div');
+    div.className = 'chat-msg bot';
+    div.innerHTML = '<div class="chat-thinking">Waiting for NVIDIA…</div>';
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  async function readAnswer(response, onDelta) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let pending = '';
+    let answer = '';
+    let finished = false;
+
+    function consume(line) {
+      if (!line.trim()) return;
+      const event = JSON.parse(line);
+      if (event.error) throw new Error(event.error);
+      if (event.done) finished = true;
+      if (event.delta) {
+        answer += event.delta;
+        onDelta(answer);
+      }
+    }
+
+    try {
+      for (let next = await reader.read(); !next.done; next = await reader.read()) {
+        pending += decoder.decode(next.value, { stream: true });
+        const lines = pending.split('\n');
+        pending = lines.pop();
+        lines.forEach(consume);
+      }
+      consume(pending + decoder.decode());
+      if (!finished) throw new Error('The response was interrupted. Try again.');
+      return answer;
+    } finally {
+      await reader.cancel().catch(() => {});
+    }
+  }
+
+  async function sendChat() {
+    if (chatSending) return;
+    const question = getChatInput();
+    if (!question) return;
+    const imageInput = $v('chatImageUrl');
+    if (!imageInput.reportValidity()) return;
+    const imageUrl = imageInput.value.trim();
+    const thinking = appendThinking();
+    chatSending = true;
+    $v('chatSend').disabled = true;
+    thinking.before(appendMessage('user', imageUrl ? question + '\n' + imageUrl : question));
+    clearChatInput();
+    imageInput.value = '';
+
+    let reply;
+    try {
+      const response = await vaultRequest('/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({ question, imageUrl, history: chatHistory.slice(-10), stream: true })
+      });
+      const answer = await readAnswer(response, text => {
+        if (!reply) { thinking.remove(); reply = appendMessage('bot', ''); }
+        reply.querySelector('.chat-bubble').textContent = text;
+        $v('chatMessages').scrollTop = $v('chatMessages').scrollHeight;
+      });
+      chatHistory.push({ role: 'user', text: question }, { role: 'assistant', text: answer });
+      chatHistory = chatHistory.slice(-10);
+    } catch (err) {
+      appendMessage('bot', err.message);
+    } finally {
+      thinking.remove();
+      chatSending = false;
+      $v('chatSend').disabled = false;
+      if ($v('vsec-chat').classList.contains('active')) $v('chatInput').focus();
+    }
+  }
+
+  $v('chatSend').addEventListener('click', sendChat);
+  $v('chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+  });
+
 })();
 </script>
 </body>

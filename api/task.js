@@ -114,7 +114,14 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ error: 'no patchable fields provided', allowed: [...PATCHABLE_FIELDS] });
       }
 
-      tasks[idx] = { ...tasks[idx], ...patch };
+      const previous = tasks[idx];
+      const task = { ...previous, ...patch };
+      if (patch.completed === true && (!previous.completed || !Number.isFinite(previous.completedAt))) {
+        task.completedAt = Date.now();
+      } else if (patch.completed === false) {
+        delete task.completedAt;
+      }
+      tasks[idx] = task;
       const updatedAt = await saveTasks(db, tasks);
 
       return res.status(200).json({ ok: true, task: tasks[idx], updatedAt });

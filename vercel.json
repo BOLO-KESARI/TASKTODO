@@ -6,6 +6,10 @@
       "schedule": "0 8 * * *"
     }
   ],
+  "functions": {
+    "api/ingest.js": { "maxDuration": 60 },
+    "api/chat.js":   { "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/api/(.*)",
