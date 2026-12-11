@@ -255,6 +255,11 @@ async function handleDone(db, chatId, args, markDone) {
   if (!task) {
     return sendMessage(chatId, `⚠️ Task #${num} not found. Use /list to see task numbers.`);
   }
+  if (markDone && (!task.completed || !Number.isFinite(task.completedAt))) {
+    task.completedAt = Date.now();
+  } else if (!markDone) {
+    delete task.completedAt;
+  }
   task.completed = markDone;
   await saveTasks(db, tasks);
   const icon = markDone ? '✅' : '⬜';
